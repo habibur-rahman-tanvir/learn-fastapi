@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -7,7 +8,7 @@ notes = [
     "id": 1,
     "term": "variable",
     "definition": "A name that store a value",
-    "js-equivalent": "var / let / const",
+    "js_equivalent": "var / let / const",
     "tags": ["python", "basics"],
     "learned": True
   },
@@ -15,7 +16,7 @@ notes = [
     "id": 2,
     "term": "list",
     "definition": "A  collection of key value pairs",
-    "js-equivalent": "Array",
+    "js_equivalent": "Array",
     "tags": ["python", "list", "array"],
     "learned": True
   },
@@ -23,7 +24,7 @@ notes = [
     "id": 3,
     "term": "object",
     "definition": "A ordered collection of value",
-    "js-equivalent": "Object",
+    "js_equivalent": "Object",
     "tags": ["python", "basics"],
     "learned": False
   },
@@ -31,11 +32,19 @@ notes = [
     "id": 4,
     "term": "function",
     "definition": "A reusable block of code define with def",
-    "js-equivalent": "function",
+    "js_equivalent": "function",
     "tags": ["python", "basics"],
     "learned": False
   }
 ]
+
+class Note(BaseModel):
+  term: str
+  definition: str
+  js_equivalent: str | None = None
+  tags: list[str] = []
+  learned: bool = False
+
 
 @app.get("/")
 def root():
@@ -58,3 +67,10 @@ def get_term_by_id(term_id: int):
     if note["id"] == term_id:
       return note
   return {"message": "Term not found"}
+
+@app.post("/terms", status_code=201)
+def add_term(note: Note):
+  new_note = {"id": len(notes) + 1}
+  new_note.update(note.model_dump())
+  notes.append(new_note)
+  return new_note
