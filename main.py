@@ -16,7 +16,7 @@ notes = [
     "term": "list",
     "definition": "A  collection of key value pairs",
     "js-equivalent": "Array",
-    "tags": ["python", "basics"],
+    "tags": ["python", "list", "array"],
     "learned": True
   },
   {
@@ -37,15 +37,24 @@ notes = [
   }
 ]
 
-# def find_term(notes: list, name: str):
-#   for note in notes:
-#     if note["term"] == name:
-#       return note
-
 @app.get("/")
 def root():
   return {"message": "Learning nootbook api with fastapi"}
 
 @app.get("/terms")
-def get_terms():
-  return notes
+def get_terms(tag: str | None = None, q: str | None = None):
+  result = []
+  for note in notes:
+    if tag and tag not in note["tags"]:
+      continue
+    if q and q.lower() not in note["term"].lower():
+      continue
+    result.append(note)
+  return result
+
+@app.get("/terms/{term_id}")
+def get_term_by_id(term_id: int):
+  for note in notes:
+    if note["id"] == term_id:
+      return note
+  return {"message": "Term not found"}
